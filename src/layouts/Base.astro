@@ -22,7 +22,9 @@ const {
   structuredData = false,
 } = Astro.props;
 
-const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
+// Con build.format 'file' la ruta llega como /index.html o /aviso-legal.html: se limpia
+const cleanPath = Astro.url.pathname.replace(/(index)?\.html$/, '');
+const canonical = new URL(cleanPath, Astro.site ?? site.url).href;
 const ogImage = new URL('/og.jpg', Astro.site ?? site.url).href;
 
 const prices = plans.map((p) => p.price);

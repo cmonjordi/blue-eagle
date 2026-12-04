@@ -14,6 +14,7 @@ test('carga sin errores de consola y con los datos clave', async ({ page }) => {
   await expect(page).toHaveTitle(/Blue Eagle/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Gimnasio premium');
   await expect(page.locator('h1')).toHaveCount(1);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/$/);
   await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(1);
   await page.waitForLoadState('networkidle');
   expect((page as Page & { errors: string[] }).errors).toEqual([]);
@@ -143,5 +144,9 @@ test('páginas legales existen y no se indexan', async ({ page }) => {
     const res = await page.goto(path);
     expect(res?.status()).toBe(200);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      new RegExp(`${path}$`),
+    );
   }
 });

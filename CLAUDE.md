@@ -4,7 +4,7 @@ Web de una página de Blue Eagle, un gimnasio **ficticio** en Valencia. Es una p
 
 ## Stack
 
-Astro 7 (estático) · TypeScript estricto · CSS propio con tokens (sin framework) · sin backend ni formularios · `public/_headers` sirve para Netlify o Cloudflare Pages.
+Astro 7 (estático) · TypeScript estricto · CSS propio con tokens (sin framework) · sin backend ni formularios · Desplegada en Vercel (cabeceras de seguridad y caché en `vercel.json`).
 
 ## Comandos
 

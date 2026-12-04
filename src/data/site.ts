@@ -8,8 +8,8 @@ const shopBase = 'https://tienda.blueeagle.example';
 export const site = {
   name: 'Blue Eagle',
   legalName: 'Blue Eagle Fitness, S.L. (ficticio)',
-  /** Dominio de ejemplo (.example está reservado y no pertenece a nadie). */
-  url: 'https://blueeagle.example',
+  /** Dominio de producción (Vercel). Correo y tienda siguen en .example: son ficticios. */
+  url: 'https://blue-eagle-chi.vercel.app',
   title: 'Blue Eagle · Gimnasio premium en Valencia',
   description:
     'Gimnasio de bodybuilding en Valencia: equipamiento premium, sala posing y trato cercano. Abierto de 6:30 a 22:30. Sin matrícula, desde 34,90 €/mes.',

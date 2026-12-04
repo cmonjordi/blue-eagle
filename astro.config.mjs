@@ -2,9 +2,9 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
-// PENDIENTE: confirmar el dominio definitivo (también en src/data/site.ts).
+// Dominio de producción en Vercel (también en src/data/site.ts y public/robots.txt).
 export default defineConfig({
-  site: 'https://blueeagle.example',
+  site: 'https://blue-eagle-chi.vercel.app',
   trailingSlash: 'never',
   build: { format: 'file' },
   integrations: [sitemap()],

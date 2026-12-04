@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://blueeagle.example/sitemap-index.xml
+Sitemap: https://blue-eagle-chi.vercel.app/sitemap-index.xml

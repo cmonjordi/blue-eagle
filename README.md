@@ -2,6 +2,8 @@
 
 Web de una página para un gimnasio **ficticio** en Valencia. Es un proyecto de portfolio: diseño, copy y desarrollo.
 
+**Web publicada:** https://blue-eagle-chi.vercel.app
+
 > Blue Eagle no es un negocio real. Teléfonos, correos, precios, reseñas y datos legales son de ejemplo.
 
 ## Qué incluye

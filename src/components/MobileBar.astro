@@ -1,0 +1,120 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+import { plans, formatEuro } from '../data/plans';
+
+const fromPrice = Math.min(...plans.filter((p) => p.months === 1).map((p) => p.price));
+---
+
+<div class="bar" data-mobile-bar>
+  <a
+    href={site.links.whatsapp}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="btn btn--ghost bar-wa"
+    aria-label="WhatsApp"
+  >
+    <Icon name="chat" />
+    <span class="bar-wa-text" aria-hidden="true">
+      WhatsApp
+    </span>
+  </a>
+  <a href="#precios" class="btn btn--primary bar-cta">
+    Únete desde {formatEuro(fromPrice)} <Icon name="arrowRight" />
+  </a>
+</div>
+
+<style>
+  .bar {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: var(--z-bar);
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4) calc(var(--space-3) + var(--safe-bottom));
+    background: rgb(7 11 20 / 0.88);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    border-block-start: 1px solid var(--line);
+    translate: 0 110%;
+    transition: translate var(--dur) var(--ease-out);
+
+    @media (min-width: 60rem) {
+      display: none;
+    }
+  }
+
+  .bar.is-visible {
+    translate: 0 0;
+  }
+
+  /* Sin JS la barra no aparece (los CTA ya están en la página) */
+  :global(html:not(.js)) .bar {
+    display: none;
+  }
+
+  .bar-wa {
+    padding-inline: 1rem;
+
+    & :global(svg) {
+      color: #25d366;
+    }
+  }
+
+  .bar-cta {
+    min-inline-size: 0;
+    padding-inline: 1rem;
+  }
+
+  /* En pantallas estrechas, WhatsApp solo con icono */
+  @media (max-width: 26rem) {
+    .bar-wa {
+      inline-size: var(--tap);
+      padding: 0;
+    }
+
+    .bar-wa-text {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  // Aparece después del hero y se esconde al llegar al pie
+  const bar = document.querySelector<HTMLElement>('[data-mobile-bar]');
+  const hero = document.getElementById('inicio');
+  const hideOver = [document.querySelector('[data-footer]')].filter(
+    (el): el is HTMLElement => el !== null,
+  );
+
+  if (bar && hero) {
+    let pastHero = false;
+    const covering = new Set<Element>();
+    const sync = () => {
+      const visible = pastHero && covering.size === 0;
+      bar.classList.toggle('is-visible', visible);
+      bar.inert = !visible;
+    };
+    bar.inert = true;
+
+    // El hero cuenta como «pasado» cuando su final sube por encima de media pantalla
+    new IntersectionObserver(
+      ([entry]) => {
+        pastHero = !entry?.isIntersecting;
+        sync();
+      },
+      { rootMargin: '-50% 0px 0px 0px' },
+    ).observe(hero);
+
+    const io = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) covering.add(entry.target);
+        else covering.delete(entry.target);
+      }
+      sync();
+    });
+    hideOver.forEach((el) => io.observe(el));
+  }
+</script>

@@ -1,0 +1,464 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+import Icon from './Icon.astro';
+import { site, navLinks, gymHours } from '../data/site';
+---
+
+<header class="nav" data-nav>
+  <div class="nav-inner">
+    <a href="#inicio" class="brand" aria-label="Blue Eagle, ir al inicio">
+      <Image
+        src={logo}
+        densities={[1, 2, 3]}
+        alt=""
+        width={36}
+        height={33}
+        loading="eager"
+        class="brand-logo"
+      />
+      <span class="brand-name" aria-hidden="true">
+        Blue Eagle
+      </span>
+    </a>
+
+    <nav class="links" aria-label="Principal">
+      <ul role="list">
+        {navLinks.map((link) => (
+          <li>
+            <a href={link.href} data-nav-link>
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="actions">
+      <a href="#precios" class="btn btn--primary btn--sm nav-cta">
+        Únete hoy
+      </a>
+      <button
+        type="button"
+        class="menu-btn"
+        aria-haspopup="dialog"
+        aria-controls="menu-movil"
+        data-menu-open
+      >
+        <Icon name="menu" label="Abrir menú" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<dialog id="menu-movil" class="menu" aria-label="Menú" data-menu closedby="any">
+  <div class="menu-top">
+    <span class="menu-title">Menú</span>
+    <button type="button" class="menu-close" data-menu-close>
+      <Icon name="close" label="Cerrar menú" />
+    </button>
+  </div>
+
+  <nav aria-label="Principal (móvil)">
+    <ol role="list" class="menu-links">
+      {navLinks.map((link, i) => (
+        <li>
+          <a href={link.href} data-menu-link>
+            <span class="menu-index" aria-hidden="true">
+              0{i + 1}
+            </span>
+            {link.label}
+            <Icon name="arrowRight" class="menu-arrow" />
+          </a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+
+  <div class="menu-footer">
+    <a href="#precios" class="btn btn--primary btn--lg" data-menu-link>
+      Únete a la familia
+    </a>
+    <dl class="menu-hours">
+      {gymHours.map((slot) => (
+        <div>
+          <dt>{slot.label}</dt>
+          <dd>
+            {slot.opens}–{slot.closes}
+          </dd>
+        </div>
+      ))}
+    </dl>
+    <div class="menu-social">
+      <a
+        href={site.links.whatsapp}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn--ghost"
+      >
+        <Icon name="chat" /> WhatsApp
+      </a>
+      <a
+        href={site.links.instagram}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn--ghost"
+      >
+        <Icon name="instagram" /> Instagram
+      </a>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .nav {
+    position: fixed;
+    inset-block-start: max(0.75rem, env(safe-area-inset-top));
+    inset-inline: 0.75rem;
+    z-index: var(--z-nav);
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .nav-inner {
+    pointer-events: auto;
+    inline-size: min(100%, 76rem);
+    min-block-size: var(--nav-h);
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding-inline: 0.9rem 0.6rem;
+    border-radius: var(--radius-pill);
+    background: rgb(7 11 20 / 0.45);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    border: 1px solid var(--line);
+    box-shadow: 0 12px 30px rgb(0 0 0 / 0.2);
+    transition:
+      background-color var(--dur) ease,
+      border-color var(--dur) ease,
+      min-block-size var(--dur) var(--ease-out);
+  }
+
+  .nav[data-scrolled] .nav-inner {
+    background: rgb(7 11 20 / 0.82);
+    border-color: var(--line-strong);
+    min-block-size: calc(var(--nav-h) - 0.5rem);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    text-decoration: none;
+    min-block-size: var(--tap);
+    margin-inline-end: auto;
+  }
+
+  .brand-logo {
+    inline-size: 2.1rem;
+    block-size: auto;
+  }
+
+  .brand-name {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.35rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .links {
+    display: none;
+  }
+
+  .links ul {
+    display: flex;
+    gap: var(--space-1);
+  }
+
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.5rem;
+    padding-inline: 1rem;
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition:
+      color var(--dur-fast) ease,
+      background-color var(--dur-fast) ease;
+
+    &:hover {
+      color: var(--text);
+    }
+
+    &[aria-current='true'] {
+      color: var(--text);
+      background: rgb(255 255 255 / 0.07);
+    }
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .menu-btn,
+  .menu-close {
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--tap);
+    block-size: var(--tap);
+    border-radius: 50%;
+    color: var(--text);
+    transition: background-color var(--dur-fast) ease;
+
+    &:hover {
+      background: rgb(255 255 255 / 0.08);
+    }
+  }
+
+  @media (max-width: 23rem) {
+    .brand-name {
+      display: none;
+    }
+  }
+
+  @media (min-width: 60rem) {
+    .links {
+      display: block;
+    }
+
+    .menu-btn {
+      display: none;
+    }
+
+    .nav-inner {
+      padding-inline: 1.25rem 0.75rem;
+    }
+
+    .nav-cta {
+      min-block-size: 2.75rem;
+      padding-inline: 1.4rem;
+      font-size: 0.95rem;
+    }
+  }
+
+  /* Menú móvil a pantalla completa */
+  .menu {
+    position: fixed;
+    inset: 0;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    block-size: 100dvh;
+    max-block-size: 100dvh;
+    margin: 0;
+    padding: max(1rem, env(safe-area-inset-top)) var(--gutter)
+      max(1.5rem, env(safe-area-inset-bottom));
+    border: 0;
+    color: var(--text);
+    background:
+      radial-gradient(40rem 30rem at 100% 0%, rgb(47 91 255 / 0.22), transparent 60%), var(--bg);
+    display: none;
+    flex-direction: column;
+    gap: var(--space-6);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    opacity: 0;
+    transition:
+      opacity var(--dur) ease,
+      display var(--dur) allow-discrete,
+      overlay var(--dur) allow-discrete;
+
+    &[open] {
+      display: flex;
+      opacity: 1;
+
+      @starting-style {
+        opacity: 0;
+      }
+    }
+
+    &::backdrop {
+      background: transparent;
+    }
+  }
+
+  .menu-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: var(--nav-h);
+  }
+
+  .menu-title {
+    font-size: var(--step--1);
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-subtle);
+  }
+
+  .menu-links {
+    display: grid;
+    border-block-start: 1px solid var(--line);
+
+    & li {
+      border-block-end: 1px solid var(--line);
+    }
+
+    & a {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      padding-block: 1.1rem;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(2rem, 9vw, 2.75rem);
+      line-height: 1;
+      text-transform: uppercase;
+      text-decoration: none;
+    }
+  }
+
+  .menu-index {
+    font-family: var(--font-body);
+    font-size: var(--step--1);
+    font-weight: 700;
+    color: var(--brand-bright);
+    inline-size: 1.75rem;
+  }
+
+  .menu-links :global(.menu-arrow) {
+    margin-inline-start: auto;
+    color: var(--text-subtle);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .menu[open] .menu-links li {
+      animation: menu-in var(--dur-slow) var(--ease-out) both;
+      animation-delay: 60ms;
+    }
+
+    .menu[open] .menu-links li:nth-child(2) {
+      animation-delay: 110ms;
+    }
+
+    .menu[open] .menu-links li:nth-child(3) {
+      animation-delay: 160ms;
+    }
+
+    .menu[open] .menu-links li:nth-child(4) {
+      animation-delay: 210ms;
+    }
+  }
+
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      translate: 0 1rem;
+    }
+  }
+
+  .menu-footer {
+    margin-block-start: auto;
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .menu-hours {
+    display: grid;
+    gap: var(--space-2);
+    font-size: var(--step--1);
+
+    & div {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+
+    & dt {
+      color: var(--text-muted);
+    }
+
+    & dd {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .menu-social {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-3);
+  }
+</style>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('[data-nav]');
+  const menu = document.querySelector<HTMLDialogElement>('[data-menu]');
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]');
+
+  // Fondo más opaco al hacer scroll
+  if (nav) {
+    const sentinel = document.createElement('div');
+    sentinel.className = 'scroll-sentinel';
+    sentinel.setAttribute('aria-hidden', 'true');
+    document.body.prepend(sentinel);
+    new IntersectionObserver(([entry]) => {
+      nav.toggleAttribute('data-scrolled', !entry?.isIntersecting);
+    }).observe(sentinel);
+  }
+
+  // Menú móvil
+  if (menu && openBtn) {
+    openBtn.addEventListener('click', () => {
+      menu.showModal();
+      openBtn.setAttribute('aria-expanded', 'true');
+    });
+    menu.addEventListener('close', () => openBtn.setAttribute('aria-expanded', 'false'));
+    menu.querySelector('[data-menu-close]')?.addEventListener('click', () => menu.close());
+    menu
+      .querySelectorAll('[data-menu-link]')
+      .forEach((link) => link.addEventListener('click', () => menu.close()));
+    // Si se pasa a escritorio con el menú abierto, se cierra
+    matchMedia('(min-width: 60rem)').addEventListener('change', (e) => {
+      if (e.matches && menu.open) menu.close();
+    });
+  }
+
+  // Enlace activo según la sección visible
+  const links = new Map<string, HTMLAnchorElement>();
+  document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]').forEach((a) => {
+    links.set(a.hash.slice(1), a);
+  });
+  const sections = [...links.keys()]
+    .map((id) => document.getElementById(id))
+    .filter((el): el is HTMLElement => el !== null);
+
+  if (sections.length) {
+    const visible = new Set<string>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) visible.add(entry.target.id);
+          else visible.delete(entry.target.id);
+        }
+        const current = sections.find((s) => visible.has(s.id))?.id;
+        links.forEach((a, id) => {
+          if (id === current) a.setAttribute('aria-current', 'true');
+          else a.removeAttribute('aria-current');
+        });
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    sections.forEach((s) => io.observe(s));
+  }
+</script>

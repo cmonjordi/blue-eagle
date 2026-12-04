@@ -1,0 +1,245 @@
+---
+import { Picture, Image } from 'astro:assets';
+import poster from '../assets/hero-poster.jpg';
+import logo from '../assets/logo.png';
+import Icon from './Icon.astro';
+import { gymHours } from '../data/site';
+
+const weekday = gymHours[0];
+---
+
+<section id="inicio" class="hero" aria-labelledby="hero-title">
+  <div class="hero-media" aria-hidden="true">
+    <Picture
+      src={poster}
+      formats={['avif', 'webp']}
+      widths={[360, 540, 720]}
+      sizes="100vw"
+      alt=""
+      loading="eager"
+      fetchpriority="high"
+      class="hero-poster"
+    />
+    <video class="hero-video" muted loop playsinline preload="none" data-hero-video>
+      <source data-src="/video/hero.mp4" type="video/mp4" />
+    </video>
+  </div>
+
+  <div class="container hero-content">
+    <Image
+      src={logo}
+      densities={[1, 2, 3]}
+      alt=""
+      width={120}
+      height={111}
+      loading="eager"
+      class="hero-logo"
+    />
+    <p class="eyebrow">Blue Eagle · Valencia</p>
+    <h1 id="hero-title">
+      Gimnasio premium <span class="accent">en familia.</span>
+    </h1>
+    <p class="hero-lead">
+      Equipamiento premium y una atención tan cercana que todos conoceremos tu nombre. Creado por y
+      para apasionados del bodybuilding.
+    </p>
+    <div class="hero-actions">
+      <a href="#precios" class="btn btn--primary btn--lg">
+        Únete a la familia <Icon name="arrowRight" />
+      </a>
+      <a href="#instalaciones" class="btn btn--ghost btn--lg">
+        Ver instalaciones
+      </a>
+    </div>
+
+    <ul role="list" class="hero-facts">
+      <li>
+        <span class="stars" aria-hidden="true">
+          <Icon name="star" size={16} />
+          <Icon name="star" size={16} />
+          <Icon name="star" size={16} />
+          <Icon name="star" size={16} />
+          <Icon name="star" size={16} />
+        </span>
+        <span>Experiencia de 5 estrellas</span>
+      </li>
+      <li>
+        <Icon name="clock" size={18} />
+        <span>
+          {weekday?.label}, {weekday?.opens}–{weekday?.closes}
+        </span>
+      </li>
+      <li>
+        <Icon name="check" size={18} />
+        <span>Sin matrícula ni letra pequeña</span>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    min-block-size: 100svh;
+    display: grid;
+    align-items: center;
+    padding-block: calc(var(--nav-h) + 3rem) clamp(2.5rem, 2rem + 4vw, 5rem);
+    overflow: hidden;
+  }
+
+  .hero-media {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 50% 55%, rgb(7 11 20 / 0.7), rgb(7 11 20 / 0.9) 75%),
+        linear-gradient(180deg, rgb(7 11 20 / 0.5) 0%, transparent 30%, var(--bg) 100%);
+    }
+  }
+
+  .hero-media :global(picture),
+  .hero-media :global(img),
+  .hero-video {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .hero-video {
+    opacity: 0;
+    transition: opacity 800ms ease;
+
+    &.is-playing {
+      opacity: 1;
+    }
+  }
+
+  .hero-content {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: var(--space-5);
+  }
+
+  .hero-logo {
+    inline-size: clamp(4.5rem, 3.5rem + 4vw, 7rem);
+    block-size: auto;
+    filter: drop-shadow(0 10px 40px rgb(47 91 255 / 0.55));
+  }
+
+  .hero-content .eyebrow::after {
+    content: '';
+    inline-size: 1.5rem;
+    block-size: 2px;
+    background: currentColor;
+    border-radius: 2px;
+  }
+
+  h1 {
+    font-size: var(--step-5);
+    line-height: 0.9;
+    max-inline-size: 14ch;
+    text-shadow: 0 2px 30px rgb(0 0 0 / 0.35);
+  }
+
+  .hero-lead {
+    max-inline-size: 38rem;
+    font-size: var(--step-1);
+    line-height: 1.5;
+    color: #c9d6ea;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
+    margin-block-start: var(--space-2);
+  }
+
+  .hero-facts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3) var(--space-6);
+    margin-block-start: var(--space-5);
+    padding-block-start: var(--space-5);
+    border-block-start: 1px solid var(--line);
+    font-size: var(--step--1);
+    color: var(--text-muted);
+
+    & li {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    & svg {
+      color: var(--brand-bright);
+    }
+  }
+
+  .stars {
+    display: inline-flex;
+    gap: 1px;
+
+    & svg {
+      color: var(--highlight);
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .hero-actions {
+      inline-size: 100%;
+      display: grid;
+    }
+
+    .hero-facts {
+      display: grid;
+      justify-items: center;
+      gap: var(--space-3);
+    }
+  }
+</style>
+
+<script>
+  // El vídeo solo se carga si el usuario no pide menos movimiento ni ahorro de datos.
+  const video = document.querySelector<HTMLVideoElement>('[data-hero-video]');
+  type NetworkInfo = { saveData?: boolean; effectiveType?: string };
+  const connection = (navigator as Navigator & { connection?: NetworkInfo }).connection;
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const slowNetwork =
+    connection?.saveData === true || /(^|-)2g$/.test(connection?.effectiveType ?? '');
+
+  if (video && !reduceMotion && !slowNetwork) {
+    const start = () => {
+      const source = video.querySelector<HTMLSourceElement>('source[data-src]');
+      if (source?.dataset.src) {
+        source.src = source.dataset.src;
+        video.load();
+      }
+      video.addEventListener('playing', () => video.classList.add('is-playing'), { once: true });
+      video.play().catch(() => {
+        /* Si el navegador bloquea la reproducción, se queda la imagen fija */
+      });
+    };
+    // Tras la carga de la página, para no competir con el contenido principal
+    if (document.readyState === 'complete') start();
+    else addEventListener('load', start, { once: true });
+
+    // Pausar cuando no se ve (ahorra batería en móvil)
+    new IntersectionObserver(([entry]) => {
+      if (!video.classList.contains('is-playing')) return;
+      if (entry?.isIntersecting) void video.play().catch(() => {});
+      else video.pause();
+    }).observe(video);
+  }
+</script>

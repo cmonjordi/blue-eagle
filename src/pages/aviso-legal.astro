@@ -1,0 +1,55 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { site } from '../data/site';
+// Proyecto de portfolio: datos del titular ficticios.
+---
+
+<Legal title="Aviso legal" updated="diciembre de 2026">
+  <p>
+    <strong>Proyecto ficticio de portfolio.</strong> Blue Eagle no es un negocio real y los datos de
+    esta página son de ejemplo.
+  </p>
+  <p>
+    En cumplimiento del artículo 10 de la Ley 34/2002, de servicios de la sociedad de la información
+    y de comercio electrónico (LSSI-CE), se informa de los datos del titular de este sitio web.
+  </p>
+
+  <h2>Titular</h2>
+  <ul>
+    <li>Titular: Blue Eagle Fitness, S.L. (ficticio)</li>
+    <li>NIF/CIF: B00000000 (ficticio)</li>
+    <li>
+      Domicilio: {site.address.street}, {site.address.postalCode}
+      {site.address.locality} ({site.address.region})
+    </li>
+    <li>
+      Correo electrónico: <a href={`mailto:${site.email}`}>{site.email}</a>
+    </li>
+    <li>Teléfono: {site.phone.display}</li>
+    <li>Datos registrales: Registro Mercantil de Valencia (ficticio)</li>
+  </ul>
+
+  <h2>Objeto</h2>
+  <p>
+    Este sitio web informa sobre los servicios del gimnasio {site.name}. La contratación de planes
+    se realiza en la tienda online de socios, que tiene sus propias condiciones.
+  </p>
+
+  <h2>Propiedad intelectual</h2>
+  <p>
+    Los textos, fotografías, logotipos y diseño de este sitio pertenecen al titular o se usan con
+    autorización. No se permite su reproducción sin permiso expreso.
+  </p>
+
+  <h2>Responsabilidad</h2>
+  <p>
+    El titular no se hace responsable del contenido de los sitios externos enlazados (tiendas de
+    aplicaciones, redes sociales, Google Maps o la tienda online).
+  </p>
+
+  <h2>Legislación aplicable</h2>
+  <p>
+    Este aviso legal se rige por la legislación española. Para cualquier controversia, las partes se
+    someten a los juzgados y tribunales que correspondan conforme a la ley.
+  </p>
+</Legal>

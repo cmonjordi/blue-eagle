@@ -1,0 +1,221 @@
+---
+import { Picture } from 'astro:assets';
+import city from '../assets/valencia.jpg';
+import Icon from './Icon.astro';
+import { site, gymHours } from '../data/site';
+---
+
+<section id="informacion" class="section location" aria-labelledby="location-title">
+  <div class="container location-grid">
+    <div class="location-copy" data-reveal>
+      <p class="eyebrow">Ubicación y horario</p>
+      <h2 id="location-title">
+        En un oasis <span class="accent">mediterráneo</span>
+      </h2>
+      <p class="lead">
+        Blue Eagle está en el corazón de Valencia, a un paseo del mar y del antiguo cauce del Turia.
+        Un lugar donde entrenar y relajarte.
+      </p>
+
+      <div class="hours card">
+        <h3 class="hours-title">
+          <Icon name="clock" size={20} /> Horario de sala
+        </h3>
+        <dl>
+          {gymHours.map((slot) => (
+            <div class="hours-row">
+              <dt>{slot.label}</dt>
+              <dd>
+                <time datetime={slot.opens}>{slot.opens}</time>–
+                <time datetime={slot.closes}>{slot.closes}</time>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      <a
+        href={site.links.directions}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn--ghost"
+      >
+        <Icon name="navigation" /> Cómo llegar
+      </a>
+    </div>
+
+    <div class="map card" data-reveal="2" data-map>
+      <Picture
+        src={city}
+        formats={['avif', 'webp']}
+        widths={[480, 720, 960, 1280]}
+        sizes="(min-width: 60rem) 36rem, 100vw"
+        alt="Vista de la ciudad de Valencia"
+        class="map-photo"
+      />
+      <div class="map-overlay">
+        <span class="map-pin" aria-hidden="true">
+          <Icon name="mapPin" size={28} />
+        </span>
+        <p class="map-place">{site.address.locality}</p>
+        <button type="button" class="btn btn--primary" data-map-load>
+          Ver mapa interactivo
+        </button>
+        <p class="map-note">Al abrirlo se carga Google Maps, que puede usar cookies.</p>
+      </div>
+      <template data-map-template>
+        <iframe
+          class="map-frame"
+          src={site.links.mapEmbed}
+          title={`Mapa de Blue Eagle en ${site.address.locality}`}
+          loading="lazy"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allowfullscreen
+        ></iframe>
+      </template>
+    </div>
+  </div>
+</section>
+
+<style>
+  .location-grid {
+    display: grid;
+    gap: clamp(2.5rem, 2rem + 3vw, 5rem);
+    align-items: center;
+
+    @media (min-width: 60rem) {
+      grid-template-columns: 1fr 1.05fr;
+    }
+  }
+
+  .location-copy {
+    display: grid;
+    gap: var(--space-5);
+    justify-items: start;
+  }
+
+  .lead {
+    color: var(--text-muted);
+    font-size: var(--step-1);
+    line-height: 1.55;
+    max-inline-size: 34rem;
+  }
+
+  .hours {
+    inline-size: 100%;
+    max-inline-size: 28rem;
+    padding: var(--space-5);
+    border-radius: var(--radius-md);
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .hours-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-family: var(--font-body);
+    font-size: var(--step--1);
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: var(--brand-bright);
+  }
+
+  .hours-row {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-block: var(--space-2);
+
+    & + & {
+      border-block-start: 1px solid var(--line);
+    }
+
+    & dt {
+      color: var(--text-muted);
+    }
+
+    & dd {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+  }
+
+  .map {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    box-shadow: var(--shadow-2);
+
+    @media (min-width: 40rem) {
+      aspect-ratio: 4 / 3.4;
+    }
+  }
+
+  .map :global(picture),
+  .map :global(img),
+  .map :global(.map-frame) {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    border: 0;
+  }
+
+  .map-overlay {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: end center;
+    justify-items: center;
+    gap: var(--space-3);
+    padding: var(--space-6) var(--space-5);
+    text-align: center;
+    background: linear-gradient(180deg, transparent 30%, rgb(7 11 20 / 0.9) 100%);
+  }
+
+  .map-pin {
+    display: grid;
+    place-items: center;
+    inline-size: 3.5rem;
+    block-size: 3.5rem;
+    border-radius: 50%;
+    background: var(--brand);
+    color: #fff;
+    box-shadow: 0 0 0 10px rgb(47 91 255 / 0.25);
+  }
+
+  .map-place {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: var(--step-2);
+    text-transform: uppercase;
+    line-height: 1;
+  }
+
+  .map-note {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .map.is-loaded .map-overlay,
+  .map.is-loaded :global(picture) {
+    display: none;
+  }
+</style>
+
+<script>
+  // El mapa de Google solo se carga cuando el usuario lo pide.
+  document.querySelectorAll<HTMLElement>('[data-map]').forEach((map) => {
+    const button = map.querySelector<HTMLButtonElement>('[data-map-load]');
+    const template = map.querySelector<HTMLTemplateElement>('[data-map-template]');
+    button?.addEventListener('click', () => {
+      if (!template) return;
+      map.append(template.content.cloneNode(true));
+      map.classList.add('is-loaded');
+      map.querySelector<HTMLIFrameElement>('iframe')?.focus();
+    });
+  });
+</script>

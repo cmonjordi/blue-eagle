@@ -1,0 +1,109 @@
+---
+import '@fontsource/barlow-condensed/700.css';
+import '@fontsource/barlow-condensed/800.css';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import { site, gymHours } from '../data/site';
+import { plans } from '../data/plans';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Excluir del índice de buscadores (páginas legales, borradores…). */
+  noindex?: boolean;
+  /** Incluir el JSON-LD del negocio (solo en la portada). */
+  structuredData?: boolean;
+}
+
+const {
+  title = site.title,
+  description = site.description,
+  noindex = false,
+  structuredData = false,
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
+const ogImage = new URL('/og.jpg', Astro.site ?? site.url).href;
+
+const prices = plans.map((p) => p.price);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'HealthClub',
+  name: site.name,
+  description: site.description,
+  url: site.url,
+  image: ogImage,
+  logo: new URL('/icons/icon-512.png', site.url).href,
+  telephone: site.phone.e164,
+  email: site.email,
+  priceRange: `${Math.min(...prices)} € - ${Math.max(...prices)} €`,
+  currenciesAccepted: 'EUR',
+  address: {
+    '@type': 'PostalAddress',
+    ...(site.address.street ? { streetAddress: site.address.street } : {}),
+    addressLocality: site.address.locality,
+    addressRegion: site.address.region,
+    postalCode: site.address.postalCode,
+    addressCountry: site.address.country,
+  },
+  openingHoursSpecification: gymHours.map((slot) => ({
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: slot.days,
+    opens: slot.opens,
+    closes: slot.closes,
+  })),
+  sameAs: [site.links.instagram],
+  amenityFeature: [
+    { '@type': 'LocationFeatureSpecification', name: 'Sala posing', value: true },
+    { '@type': 'LocationFeatureSpecification', name: 'Vestuarios y taquillas', value: true },
+  ],
+};
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+
+    <meta name="theme-color" content={site.themeColor} />
+    <meta name="color-scheme" content="dark" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" href="/icons/icon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={site.locale} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Sala principal del gimnasio Blue Eagle" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    {structuredData && (
+      <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} is:inline />
+    )}
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">
+      Saltar al contenido
+    </a>
+    <slot />
+    <script>
+      import '../scripts/reveal';
+    </script>
+  </body>
+</html>

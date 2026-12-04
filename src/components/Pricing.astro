@@ -1,0 +1,405 @@
+---
+import Icon from './Icon.astro';
+import { plans, planFeatures, extraPlans, formatEuro } from '../data/plans';
+import { site } from '../data/site';
+
+const featuredIndex = Math.max(
+  0,
+  plans.findIndex((p) => p.featured),
+);
+---
+
+<section id="precios" class="section pricing" aria-labelledby="pricing-title">
+  <div class="container">
+    <header class="section-head section-head--center" data-reveal>
+      <p class="eyebrow">Precios</p>
+      <h2 id="pricing-title">
+        El plan que <span class="accent">buscas</span>
+      </h2>
+      <p>
+        Escoge el compromiso que mejor te vaya. Planes transparentes, sin matrícula y sin letra
+        pequeña.
+      </p>
+    </header>
+
+    <div class="plans-wrap" data-carousel data-start={featuredIndex}>
+      <ul role="list" class="plans" data-carousel-track aria-label="Planes">
+        {plans.map((plan) => {
+          const perMonth = plan.price / plan.months;
+          return (
+            <li
+              class:list={['plan', 'card', { 'plan--featured': plan.featured }]}
+              data-carousel-item
+            >
+              <article aria-labelledby={`plan-${plan.id}`}>
+                <div class="plan-top">
+                  <span class="plan-badge">{plan.badge}</span>
+                  <span class="plan-save">Ahorras {plan.discount} €</span>
+                </div>
+                <h3 id={`plan-${plan.id}`} class="plan-name">
+                  {plan.name}
+                </h3>
+                <p class="plan-price">
+                  <span class="sr-only">Antes {formatEuro(plan.regularPrice)}, ahora</span>
+                  <del aria-hidden="true">{formatEuro(plan.regularPrice)}</del>
+                  <strong>{formatEuro(plan.price)}</strong>
+                  <span class="plan-period">/ {plan.period}</span>
+                </p>
+                {plan.months > 1 && (
+                  <p class="plan-monthly">Sale a {formatEuro(perMonth)} al mes</p>
+                )}
+                <p class="plan-desc">{plan.description}</p>
+                <ul role="list" class="plan-features">
+                  {planFeatures.map((feature) => (
+                    <li>
+                      <Icon name="check" size={18} />
+                      {feature}
+                    </li>
+                  ))}
+                </ul>
+                <a
+                  href={plan.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class:list={['btn', 'plan-cta', plan.featured ? 'btn--primary' : 'btn--ghost']}
+                >
+                  {plan.cta}
+                  <Icon name="arrowRight" />
+                </a>
+              </article>
+            </li>
+          );
+        })}
+      </ul>
+      <div class="plans-dots" data-carousel-dots aria-hidden="true">
+        {plans.map((_, i) => (
+          <span class:list={['dot', { 'is-active': i === featuredIndex }]} />
+        ))}
+      </div>
+    </div>
+
+    <details class="more" data-reveal>
+      <summary class="btn btn--ghost">
+        Más opciones <Icon name="chevronDown" class="more-icon" />
+      </summary>
+      <div class="more-body">
+        <ul role="list" class="more-grid">
+          {extraPlans.map((p) => (
+            <li>
+              <a href={p.href} target="_blank" rel="noopener noreferrer" class="more-item">
+                <span>{p.label}</span>
+                <strong>{formatEuro(p.price).replace(',00', '')}</strong>
+              </a>
+            </li>
+          ))}
+          <li>
+            <a
+              href={site.links.shop}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="more-item more-item--all"
+            >
+              <span>Ver todos los planes</span>
+              <Icon name="external" size={18} />
+            </a>
+          </li>
+        </ul>
+      </div>
+    </details>
+
+    <p class="secure-note">El pago se hace en nuestra tienda online segura de socios.</p>
+  </div>
+</section>
+
+<style>
+  .plans {
+    display: grid;
+    gap: var(--space-5);
+    align-items: stretch;
+
+    @media (min-width: 60rem) {
+      grid-template-columns: repeat(3, 1fr);
+      align-items: center;
+    }
+  }
+
+  /* En móvil: carrusel horizontal con snap, empezando por el plan destacado */
+  @media (max-width: 59.99rem) {
+    .plans-wrap {
+      margin-inline: calc(-1 * var(--gutter));
+    }
+
+    .plans {
+      grid-auto-flow: column;
+      grid-auto-columns: min(84%, 22rem);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--gutter);
+      padding: var(--space-4) var(--gutter) var(--space-5);
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
+
+    .plan {
+      scroll-snap-align: center;
+    }
+  }
+
+  .plan {
+    position: relative;
+    padding: clamp(1.5rem, 1.2rem + 1vw, 2.25rem);
+    transition:
+      transform var(--dur) var(--ease-out),
+      border-color var(--dur) ease;
+
+    & article {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      block-size: 100%;
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        border-color: var(--line-strong);
+      }
+    }
+  }
+
+  .plan--featured {
+    border-color: var(--line-brand);
+    background:
+      radial-gradient(30rem 20rem at 50% -20%, rgb(47 91 255 / 0.28), transparent 70%),
+      linear-gradient(180deg, var(--surface-3), var(--surface-1));
+    box-shadow:
+      0 0 0 1px rgb(47 91 255 / 0.25),
+      var(--shadow-2);
+
+    @media (min-width: 60rem) {
+      padding-block: 2.75rem;
+    }
+
+    & .plan-badge {
+      background: var(--highlight);
+      color: #04121f;
+    }
+  }
+
+  .plan-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+  }
+
+  .plan-badge {
+    padding: 0.3rem 0.75rem;
+    border-radius: var(--radius-pill);
+    background: rgb(255 255 255 / 0.08);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .plan-save {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #6ee7a8;
+  }
+
+  .plan-name {
+    font-family: var(--font-body);
+    font-size: var(--step-0);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+  }
+
+  .plan-price {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0 var(--space-3);
+    line-height: 1;
+
+    & del {
+      inline-size: 100%;
+      margin-block-end: var(--space-2);
+      color: var(--text-subtle);
+      font-size: var(--step-0);
+    }
+
+    & strong {
+      font-family: var(--font-display);
+      font-size: clamp(3.25rem, 2.8rem + 2vw, 4.25rem);
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .plan-period {
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .plan-monthly {
+    margin-block-start: calc(-1 * var(--space-2));
+    font-size: 0.9rem;
+    color: var(--brand-bright);
+    font-weight: 600;
+  }
+
+  .plan-desc {
+    color: var(--text-muted);
+  }
+
+  .plan-features {
+    display: grid;
+    gap: var(--space-3);
+    padding-block: var(--space-4);
+    border-block: 1px solid var(--line);
+
+    & li {
+      display: flex;
+      gap: var(--space-3);
+      align-items: flex-start;
+    }
+
+    & svg {
+      flex: none;
+      margin-block-start: 0.2em;
+      color: var(--brand-bright);
+    }
+  }
+
+  .plan-cta {
+    margin-block-start: auto;
+    inline-size: 100%;
+  }
+
+  .plans-dots {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-2);
+
+    @media (min-width: 60rem) {
+      display: none;
+    }
+  }
+
+  .dot {
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-radius: var(--radius-pill);
+    background: var(--line-strong);
+    transition:
+      inline-size var(--dur) var(--ease-out),
+      background-color var(--dur) ease;
+
+    &.is-active {
+      inline-size: 1.5rem;
+      background: var(--brand);
+    }
+  }
+
+  .more {
+    margin-block-start: var(--space-7);
+    display: grid;
+    justify-items: center;
+
+    & summary {
+      list-style: none;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+    }
+
+    &[open] :global(.more-icon) {
+      rotate: 180deg;
+    }
+  }
+
+  .more :global(.more-icon) {
+    transition: rotate var(--dur) var(--ease-out);
+  }
+
+  /* Apertura animada donde el navegador lo permite */
+  @supports (interpolate-size: allow-keywords) {
+    .more {
+      interpolate-size: allow-keywords;
+
+      &::details-content {
+        block-size: 0;
+        overflow: clip;
+        transition:
+          block-size var(--dur) var(--ease-out),
+          content-visibility var(--dur) allow-discrete;
+      }
+
+      &[open]::details-content {
+        block-size: auto;
+      }
+    }
+  }
+
+  .more-body {
+    padding-block-start: var(--space-5);
+  }
+
+  .more-grid {
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    inline-size: min(100vw - 2 * var(--gutter), 56rem);
+  }
+
+  .more-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-3);
+    min-block-size: 3.5rem;
+    padding: var(--space-3) var(--space-5);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--line);
+    background: var(--surface-1);
+    text-decoration: none;
+    transition:
+      border-color var(--dur-fast) ease,
+      background-color var(--dur-fast) ease;
+
+    &:hover {
+      border-color: var(--line-brand);
+      background: var(--surface-2);
+    }
+
+    & strong {
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .more-item--all {
+    color: var(--brand-bright);
+    font-weight: 700;
+  }
+
+  .secure-note {
+    margin-block-start: var(--space-6);
+    text-align: center;
+    font-size: var(--step--1);
+    color: var(--text-subtle);
+  }
+</style>
+
+<script>
+  import { initCarousels } from '../scripts/carousel';
+  initCarousels();
+</script>

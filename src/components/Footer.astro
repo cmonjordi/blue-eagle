@@ -1,0 +1,254 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+import Icon from './Icon.astro';
+import { site, gymHours, navLinks } from '../data/site';
+
+interface Props {
+  /** Mostrar el bloque de llamada a la acción (solo en la portada). */
+  cta?: boolean;
+}
+
+const { cta = true } = Astro.props;
+const year = new Date().getFullYear();
+const base = Astro.url.pathname === '/' ? '' : '/';
+---
+
+{cta && (
+  <section class="cta" aria-labelledby="cta-title">
+    <div class="container cta-inner" data-reveal>
+      <h2 id="cta-title">
+        Basta de mirar.
+        <br />
+        <span class="accent">Da el primer paso.</span>
+      </h2>
+      <a href="#precios" class="btn btn--primary btn--lg">
+        Únete ya <Icon name="arrowRight" />
+      </a>
+    </div>
+  </section>
+)}
+
+<footer class="footer" data-footer>
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a href={`${base}#inicio`} class="footer-logo">
+        <Image src={logo} densities={[1, 2, 3]} alt="" width={40} height={37} />
+        <span>Blue Eagle</span>
+      </a>
+      <p>Gimnasio premium en familia, en {site.address.locality}.</p>
+      <div class="footer-social">
+        <a href={site.links.instagram} target="_blank" rel="noopener noreferrer" class="social">
+          <Icon name="instagram" label="Instagram" />
+        </a>
+        <a href={site.links.whatsapp} target="_blank" rel="noopener noreferrer" class="social">
+          <Icon name="chat" label="WhatsApp" />
+        </a>
+        <a href={`mailto:${site.email}`} class="social">
+          <Icon name="mail" label="Correo electrónico" />
+        </a>
+      </div>
+    </div>
+
+    <nav aria-label="Pie de página">
+      <h2 class="footer-title">Navegación</h2>
+      <ul role="list">
+        {navLinks.map((link) => (
+          <li>
+            <a href={`${base}${link.href}`}>{link.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div>
+      <h2 class="footer-title">Horario</h2>
+      <dl class="footer-hours">
+        {gymHours.map((slot) => (
+          <div>
+            <dt>{slot.label}</dt>
+            <dd>
+              {slot.opens}–{slot.closes}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+
+    <address>
+      <h2 class="footer-title">Contacto</h2>
+      <ul role="list">
+        <li>
+          <a href={`tel:${site.phone.e164}`}>{site.phone.display}</a>
+        </li>
+        <li>
+          <a href={`mailto:${site.email}`}>{site.email}</a>
+        </li>
+        <li>
+          {site.address.street && <>{site.address.street}, </>}
+          {site.address.postalCode} {site.address.locality}
+        </li>
+      </ul>
+    </address>
+  </div>
+
+  <div class="container footer-bottom">
+    <p>
+      © {year} {site.name}. Proyecto ficticio de portfolio: no es un negocio real.
+    </p>
+    <ul role="list" class="legal">
+      <li>
+        <a href="/aviso-legal">Aviso legal</a>
+      </li>
+      <li>
+        <a href="/privacidad">Privacidad</a>
+      </li>
+      <li>
+        <a href="/cookies">Cookies</a>
+      </li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .cta {
+    padding-block: var(--section-y);
+    background: radial-gradient(50rem 24rem at 50% 100%, rgb(47 91 255 / 0.3), transparent 70%);
+    text-align: center;
+  }
+
+  .cta-inner {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-6);
+
+    & h2 {
+      font-size: var(--step-5);
+      line-height: 0.92;
+    }
+  }
+
+  .footer {
+    border-block-start: 1px solid var(--line);
+    background: var(--bg-deep);
+    padding-block: var(--space-8) calc(var(--space-6) + var(--safe-bottom));
+    font-size: var(--step--1);
+    color: var(--text-muted);
+
+    & a {
+      text-decoration: none;
+      transition: color var(--dur-fast) ease;
+
+      &:hover {
+        color: var(--text);
+      }
+    }
+  }
+
+  .footer-grid {
+    display: grid;
+    gap: var(--space-7) var(--space-6);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+
+    & ul {
+      display: grid;
+      gap: var(--space-2);
+    }
+
+    & li a {
+      display: inline-flex;
+      min-block-size: 2rem;
+      align-items: center;
+    }
+  }
+
+  .footer-brand {
+    display: grid;
+    gap: var(--space-4);
+    align-content: start;
+  }
+
+  .footer-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--text);
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: var(--step-1);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .footer-social {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .social {
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border-radius: 50%;
+    border: 1px solid var(--line-strong);
+    color: var(--text);
+
+    &:hover {
+      background: rgb(255 255 255 / 0.08);
+    }
+
+    & :global(svg) {
+      inline-size: 1.2rem;
+      block-size: 1.2rem;
+    }
+  }
+
+  .footer-title {
+    margin-block-end: var(--space-3);
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+
+  address {
+    font-style: normal;
+  }
+
+  .footer-hours {
+    display: grid;
+    gap: var(--space-2);
+
+    & dd {
+      color: var(--text);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-6);
+    margin-block-start: var(--space-8);
+    padding-block-start: var(--space-5);
+    border-block-start: 1px solid var(--line);
+    color: var(--text-subtle);
+  }
+
+  .legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+
+    & a {
+      display: inline-flex;
+      min-block-size: 2rem;
+      align-items: center;
+    }
+  }
+</style>
